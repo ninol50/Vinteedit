@@ -26,15 +26,15 @@ VOICES_DIR = os.environ.get("VOICES_DIR", "voices")
 YZEN_VOICE = os.environ.get("YZEN_VOICE", "pierre")   # "pierre" ou "tom"
 VOICE = {
     # femme : voix Siwis, ralentie et adoucie
-    "femme": ["-m", f"{VOICES_DIR}/fr_FR-siwis-medium.onnx", "--length-scale", "1.12",
-              "--noise-scale", "0.6", "--noise-w", "0.7", "--sentence-silence", "0.3"],
+    "femme": ["-m", f"{VOICES_DIR}/fr_FR-siwis-medium.onnx", "--length-scale", "0.98",
+              "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.2"],
     # Yzen : voix d'homme lente et posée
     "yzen": (["-m", f"{VOICES_DIR}/fr_FR-tom-medium.onnx"] if YZEN_VOICE == "tom" else
              ["-m", f"{VOICES_DIR}/fr_FR-upmc-medium.onnx", "-s", "1"])
-            + ["--length-scale", "1.22", "--noise-scale", "0.6", "--noise-w", "0.7", "--sentence-silence", "0.4"],
+            + ["--length-scale", "1.05", "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.25"],
 }
-GAP_BEFORE = [0.8, 0.5, 1.4, 0.5, 0.5, 1.6]   # pauses (le nuage apparaît avant la ligne 3, etc.)
-TAIL = 3.0
+GAP_BEFORE = [0.5, 0.3, 1.3, 0.35, 0.35, 0.5]   # pauses (le nuage apparaît avant la ligne 3, etc.)
+TAIL = 3.2
 
 def run(*a): subprocess.run(a, check=True, capture_output=True)
 
@@ -45,11 +45,11 @@ for i, (spk, say, show) in enumerate(LINES):
                    check=True, capture_output=True)
     if spk == "femme":   # voix douce, petite voix intérieure : écho très léger
         af = (f"aresample={SR},highpass=f=80,lowpass=f=7500,"
-              "equalizer=f=3500:t=q:w=1.5:g=-3,aecho=0.85:0.5:45:0.12")
+              "equalizer=f=3500:t=q:w=1.5:g=-3,aecho=0.85:0.4:40:0.06")
     else:                # sage : voix un peu plus grave + légère réverbération
         with wave.open(raw) as w0: rate = w0.getframerate()
-        af = (f"asetrate={rate}*0.93,aresample={SR},atempo=1.075,highpass=f=60,lowpass=f=7000,"
-              "equalizer=f=180:t=q:w=1:g=3,aecho=0.85:0.55:70|140:0.18|0.09")
+        af = (f"asetrate={rate}*0.86,aresample={SR},atempo=1.163,highpass=f=60,lowpass=f=7000,"
+              "equalizer=f=150:t=q:w=1:g=4,aecho=0.85:0.5:60:0.08")
     run("ffmpeg", "-y", "-i", raw, "-af", af, "-ac", "1", "-ar", str(SR), fin)
     with wave.open(fin) as w:
         n = w.getnframes(); data = struct.unpack("<%dh" % n, w.readframes(n))

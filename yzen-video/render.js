@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.goto('file://' + path.resolve('scene.html'));
-  await page.evaluate(async tl => { window.setTimeline(tl); await document.fonts.load('800 40px Inter'); await document.fonts.load('600 40px Inter'); }, tl);
+  await page.evaluate(async tl => { window.setTimeline(tl); await document.fonts.load('700 40px Fredoka'); }, tl);
   const mode = process.argv[2];
   if (mode === 'preview') {
     for (const t of process.argv.slice(3)) {
