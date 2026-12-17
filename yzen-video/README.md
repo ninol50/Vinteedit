@@ -8,3 +8,4 @@ Régénérer : `python3 build_audio.py build && node render.js full`
 fr_FR-siwis-medium + fr_FR-upmc-medium de huggingface.co/rhasspy/piper-voices
 dans le dossier indiqué par `VOICES_DIR`).
 Le texte des dialogues se modifie dans `build_audio.py` (LINES).
+- `photo-profil-yzen.png` : photo de profil 1080x1080 (régénérer : `node profile.js`).
