@@ -1,0 +1,79 @@
+"""Génère les voix (espeak-ng + mbrola), la piste audio et timeline.json."""
+import json, subprocess, wave, struct, os, sys
+OUT = sys.argv[1] if len(sys.argv) > 1 else "build"
+os.makedirs(OUT, exist_ok=True)
+FPS = 30
+SR = 22050  # mbrola fr voices are 16k; we resample everything to 22050
+
+# (speaker, texte prononcé, texte affiché)
+LINES = [
+    ("femme", "Oh punaise... Je n'arrive jamais à m'endormir. C'est pénible !",
+              "Oh punaise… je n'arrive jamais à m'endormir. C'est pénible !"),
+    ("femme", "Monsieur Yzen... aide-moi !",
+              "Monsieur Yzen… aide-moi !"),
+    ("yzen",  "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de cinq minutes, pour vider ton cerveau, t'endormir en quinze minutes maximum, et mieux dormir.",
+              "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de 5 minutes pour vider ton cerveau, t'endormir en 15 minutes max et mieux dormir."),
+    ("femme", "Heu... non, j'ai encore oublié. Mais je ne sais pas comment y accéder.",
+              "Heu… non, j'ai encore oublié. Mais je ne sais pas comment y accéder."),
+    ("yzen",  "Commente, sommeil, sous cette vidéo, pour avoir accès à mon guide.",
+              "Commente « SOMMEIL » sous cette vidéo pour avoir accès à mon guide."),
+    ("femme", "Ah, merci beaucoup ! C'est beaucoup mieux maintenant.",
+              "Ah merci beaucoup ! C'est beaucoup mieux maintenant."),
+]
+VOICE = {"femme": ["-v", "mb-fr4", "-s", "150", "-p", "62"],
+         "yzen":  ["-v", "mb-fr1", "-s", "125", "-p", "28"]}
+GAP_BEFORE = [0.8, 0.5, 1.4, 0.5, 0.5, 1.6]   # pauses (le nuage apparaît avant la ligne 3, etc.)
+TAIL = 3.0
+
+def run(*a): subprocess.run(a, check=True, capture_output=True)
+
+clips, t = [], 0.0
+for i, (spk, say, show) in enumerate(LINES):
+    raw = f"{OUT}/raw_{i}.wav"; fin = f"{OUT}/line_{i}.wav"
+    run("espeak-ng", *VOICE[spk], say, "-w", raw)
+    af = "aresample=%d,highpass=f=90,lowpass=f=7000" % SR
+    if spk == "femme":   # petite voix intérieure : léger écho
+        af += ",aecho=0.8:0.7:60:0.25"
+    else:                # voix du sage, un peu de réverbération
+        af += ",aecho=0.8:0.6:90|180:0.3|0.15"
+    run("ffmpeg", "-y", "-i", raw, "-af", af, "-ac", "1", "-ar", str(SR), fin)
+    with wave.open(fin) as w:
+        n = w.getnframes(); data = struct.unpack("<%dh" % n, w.readframes(n))
+    t += GAP_BEFORE[i]
+    dur = n / SR
+    # amplitude par frame vidéo pour animer la bouche
+    spf = SR // FPS
+    amp = []
+    for k in range(0, n, spf):
+        seg = data[k:k+spf]
+        amp.append(round((sum(abs(x) for x in seg) / max(1, len(seg))) / 6000, 3))
+    m = max(amp) or 1
+    amp = [round(min(1, a / m * 1.4), 3) for a in amp]
+    clips.append({"speaker": spk, "text": show, "start": round(t, 3), "dur": round(dur, 3), "amp": amp, "file": fin})
+    t += dur
+total = round(t + TAIL, 3)
+
+# piste voix complète
+inputs, filt = [], []
+for i, c in enumerate(clips):
+    inputs += ["-i", c["file"]]
+    filt.append(f"[{i}]adelay={int(c['start']*1000)}:all=1[a{i}]")
+mix = "".join(f"[a{i}]" for i in range(len(clips)))
+filt.append(f"{mix}amix=inputs={len(clips)}:normalize=0,apad,atrim=0:{total}[v]")
+run("ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "-ar", "44100", f"{OUT}/voices.wav")
+
+# musique d'ambiance zen (pad doux + petite cloche) générée
+pad = (f"sine=f=220:d={total},volume=0.05[s1];sine=f=329.6:d={total},volume=0.035[s2];"
+       f"sine=f=440:d={total},volume=0.02[s3];[s1][s2][s3]amix=inputs=3:normalize=0,"
+       f"tremolo=f=0.25:d=0.5,lowpass=f=1200,afade=t=in:d=2,afade=t=out:st={total-2.5}:d=2.5[pad]")
+bell_t = clips[2]["start"] - 1.2
+bell = (f"sine=f=880:d=3,volume=0.25,afade=t=out:st=0:d=3,adelay={int(bell_t*1000)}:all=1,apad,atrim=0:{total}[bell]")
+run("ffmpeg", "-y", "-filter_complex", f"{pad};{bell};[pad][bell]amix=inputs=2:normalize=0[m]",
+    "-map", "[m]", "-ar", "44100", f"{OUT}/music.wav")
+run("ffmpeg", "-y", "-i", f"{OUT}/voices.wav", "-i", f"{OUT}/music.wav", "-filter_complex",
+    "[0]volume=1.6[v];[1]volume=0.8[m];[v][m]amix=inputs=2:normalize=0,alimiter=limit=0.95[o]",
+    "-map", "[o]", "-ac", "2", "-ar", "44100", f"{OUT}/mix.wav")
+
+for c in clips: c.pop("file")
+json.dump({"fps": FPS, "total": total, "bell": bell_t, "lines": clips}, open(f"{OUT}/timeline.json", "w"), ensure_ascii=False)
+print("total", total, [(c["speaker"], c["start"], c["dur"]) for c in clips])
