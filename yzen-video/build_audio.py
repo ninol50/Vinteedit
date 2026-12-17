@@ -26,14 +26,14 @@ VOICES_DIR = os.environ.get("VOICES_DIR", "voices")
 YZEN_VOICE = os.environ.get("YZEN_VOICE", "pierre")   # "pierre" ou "tom"
 VOICE = {
     # femme : voix Siwis, ralentie et adoucie
-    "femme": ["-m", f"{VOICES_DIR}/fr_FR-siwis-medium.onnx", "--length-scale", "0.98",
-              "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.2"],
+    "femme": ["-m", f"{VOICES_DIR}/fr_FR-siwis-medium.onnx", "--length-scale", "0.84",
+              "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.12"],
     # Yzen : voix d'homme lente et posée
     "yzen": (["-m", f"{VOICES_DIR}/fr_FR-tom-medium.onnx"] if YZEN_VOICE == "tom" else
              ["-m", f"{VOICES_DIR}/fr_FR-upmc-medium.onnx", "-s", "1"])
-            + ["--length-scale", "1.05", "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.25"],
+            + ["--length-scale", "0.9", "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.15"],
 }
-GAP_BEFORE = [0.5, 0.3, 1.3, 0.35, 0.35, 0.5]   # pauses (le nuage apparaît avant la ligne 3, etc.)
+GAP_BEFORE = [0.4, 0.2, 1.2, 0.25, 0.25, 0.4]   # pauses (le nuage apparaît avant la ligne 3, etc.)
 TAIL = 3.2
 
 def run(*a): subprocess.run(a, check=True, capture_output=True)
