@@ -27,7 +27,7 @@ YZEN_VOICE = os.environ.get("YZEN_VOICE", "pierre")   # "pierre" ou "tom"
 VOICE = {
     # femme : voix Siwis, ralentie et adoucie
     "femme": ["-m", f"{VOICES_DIR}/fr_FR-siwis-medium.onnx", "--length-scale", "0.84",
-              "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.12"],
+              "--noise-scale", "0.55", "--noise-w", "0.8", "--sentence-silence", "0.12"],
     # Yzen : voix d'homme lente et posée
     "yzen": (["-m", f"{VOICES_DIR}/fr_FR-tom-medium.onnx"] if YZEN_VOICE == "tom" else
              ["-m", f"{VOICES_DIR}/fr_FR-upmc-medium.onnx", "-s", "1"])
@@ -44,12 +44,18 @@ for i, (spk, say, show) in enumerate(LINES):
     subprocess.run([sys.executable, "-m", "piper", *VOICE[spk], "-f", raw], input=say.encode(),
                    check=True, capture_output=True)
     if spk == "femme":   # voix douce, petite voix intérieure : écho très léger
-        af = (f"aresample={SR},highpass=f=80,lowpass=f=7500,"
-              "equalizer=f=3500:t=q:w=1.5:g=-3,aecho=0.85:0.4:40:0.06")
+        af = (f"aresample={SR},highpass=f=90,lowpass=f=5200,"
+              "equalizer=f=250:t=q:w=1:g=2,equalizer=f=3000:t=q:w=1.2:g=-5,"
+              "equalizer=f=6500:t=q:w=1:g=-8,"
+              "acompressor=threshold=-20dB:ratio=3:attack=15:release=200,"
+              "aecho=0.85:0.4:40:0.06")
     else:                # sage : voix un peu plus grave + légère réverbération
         with wave.open(raw) as w0: rate = w0.getframerate()
-        af = (f"asetrate={rate}*0.86,aresample={SR},atempo=1.163,highpass=f=60,lowpass=f=7000,"
-              "equalizer=f=150:t=q:w=1:g=4,aecho=0.85:0.5:60:0.08")
+        af = (f"asetrate={rate}*0.86,aresample={SR},atempo=1.163,highpass=f=60,lowpass=f=5000,"
+              "equalizer=f=150:t=q:w=1:g=4,equalizer=f=3000:t=q:w=1.2:g=-5,"
+              "equalizer=f=6000:t=q:w=1:g=-8,"
+              "acompressor=threshold=-20dB:ratio=3:attack=15:release=200,"
+              "aecho=0.85:0.5:60:0.08")
     run("ffmpeg", "-y", "-i", raw, "-af", af, "-ac", "1", "-ar", str(SR), fin)
     with wave.open(fin) as w:
         n = w.getnframes(); data = struct.unpack("<%dh" % n, w.readframes(n))
@@ -85,7 +91,7 @@ bell = (f"sine=f=880:d=3,volume=0.25,afade=t=out:st=0:d=3,adelay={int(bell_t*100
 run("ffmpeg", "-y", "-filter_complex", f"{pad};{bell};[pad][bell]amix=inputs=2:normalize=0[m]",
     "-map", "[m]", "-ar", "44100", f"{OUT}/music.wav")
 run("ffmpeg", "-y", "-i", f"{OUT}/voices.wav", "-i", f"{OUT}/music.wav", "-filter_complex",
-    "[0]volume=1.6[v];[1]volume=0.8[m];[v][m]amix=inputs=2:normalize=0,alimiter=limit=0.95[o]",
+    "[0]volume=1.4[v];[1]volume=0.8[m];[v][m]amix=inputs=2:normalize=0,alimiter=limit=0.95[o]",
     "-map", "[o]", "-ac", "2", "-ar", "44100", f"{OUT}/mix.wav")
 
 for c in clips: c.pop("file")
