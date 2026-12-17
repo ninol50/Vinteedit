@@ -1,4 +1,4 @@
-"""Génère les voix (espeak-ng + mbrola), la piste audio et timeline.json."""
+"""Génère les voix (voix neuronales Piper), la piste audio et timeline.json."""
 import json, subprocess, wave, struct, os, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else "build"
 os.makedirs(OUT, exist_ok=True)
@@ -7,9 +7,9 @@ SR = 22050  # mbrola fr voices are 16k; we resample everything to 22050
 
 # (speaker, texte prononcé, texte affiché)
 LINES = [
-    ("femme", "Oh punaise... Je n'arrive jamais à m'endormir. C'est pénible !",
+    ("femme", "Oh punaise... je n'arrive jamais à m'endormir. C'est pénible !",
               "Oh punaise… je n'arrive jamais à m'endormir. C'est pénible !"),
-    ("femme", "Monsieur Yzen... aide-moi !",
+    ("femme", "Monsieur Yzène ! Aide-moi !",
               "Monsieur Yzen… aide-moi !"),
     ("yzen",  "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de cinq minutes, pour vider ton cerveau, t'endormir en quinze minutes maximum, et mieux dormir.",
               "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de 5 minutes pour vider ton cerveau, t'endormir en 15 minutes max et mieux dormir."),
@@ -20,8 +20,19 @@ LINES = [
     ("femme", "Ah, merci beaucoup ! C'est beaucoup mieux maintenant.",
               "Ah merci beaucoup ! C'est beaucoup mieux maintenant."),
 ]
-VOICE = {"femme": ["-v", "mb-fr4", "-s", "150", "-p", "62"],
-         "yzen":  ["-v", "mb-fr1", "-s", "125", "-p", "28"]}
+# Voix neuronales Piper (https://github.com/rhasspy/piper), modèles fr_FR téléchargés
+# depuis huggingface.co/rhasspy/piper-voices dans le dossier $VOICES_DIR.
+VOICES_DIR = os.environ.get("VOICES_DIR", "voices")
+YZEN_VOICE = os.environ.get("YZEN_VOICE", "pierre")   # "pierre" ou "tom"
+VOICE = {
+    # femme : voix Siwis, ralentie et adoucie
+    "femme": ["-m", f"{VOICES_DIR}/fr_FR-siwis-medium.onnx", "--length-scale", "1.12",
+              "--noise-scale", "0.6", "--noise-w", "0.7", "--sentence-silence", "0.3"],
+    # Yzen : voix d'homme lente et posée
+    "yzen": (["-m", f"{VOICES_DIR}/fr_FR-tom-medium.onnx"] if YZEN_VOICE == "tom" else
+             ["-m", f"{VOICES_DIR}/fr_FR-upmc-medium.onnx", "-s", "1"])
+            + ["--length-scale", "1.22", "--noise-scale", "0.6", "--noise-w", "0.7", "--sentence-silence", "0.4"],
+}
 GAP_BEFORE = [0.8, 0.5, 1.4, 0.5, 0.5, 1.6]   # pauses (le nuage apparaît avant la ligne 3, etc.)
 TAIL = 3.0
 
@@ -30,12 +41,15 @@ def run(*a): subprocess.run(a, check=True, capture_output=True)
 clips, t = [], 0.0
 for i, (spk, say, show) in enumerate(LINES):
     raw = f"{OUT}/raw_{i}.wav"; fin = f"{OUT}/line_{i}.wav"
-    run("espeak-ng", *VOICE[spk], say, "-w", raw)
-    af = "aresample=%d,highpass=f=90,lowpass=f=7000" % SR
-    if spk == "femme":   # petite voix intérieure : léger écho
-        af += ",aecho=0.8:0.7:60:0.25"
-    else:                # voix du sage, un peu de réverbération
-        af += ",aecho=0.8:0.6:90|180:0.3|0.15"
+    subprocess.run([sys.executable, "-m", "piper", *VOICE[spk], "-f", raw], input=say.encode(),
+                   check=True, capture_output=True)
+    if spk == "femme":   # voix douce, petite voix intérieure : écho très léger
+        af = (f"aresample={SR},highpass=f=80,lowpass=f=7500,"
+              "equalizer=f=3500:t=q:w=1.5:g=-3,aecho=0.85:0.5:45:0.12")
+    else:                # sage : voix un peu plus grave + légère réverbération
+        with wave.open(raw) as w0: rate = w0.getframerate()
+        af = (f"asetrate={rate}*0.93,aresample={SR},atempo=1.075,highpass=f=60,lowpass=f=7000,"
+              "equalizer=f=180:t=q:w=1:g=3,aecho=0.85:0.55:70|140:0.18|0.09")
     run("ffmpeg", "-y", "-i", raw, "-af", af, "-ac", "1", "-ar", str(SR), fin)
     with wave.open(fin) as w:
         n = w.getnframes(); data = struct.unpack("<%dh" % n, w.readframes(n))

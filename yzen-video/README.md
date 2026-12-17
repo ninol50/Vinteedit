@@ -4,5 +4,7 @@
 - `yzen-meditation-sans-voix.mp4` : même vidéo, musique seule (pour doubler avec ta voix / une voix IA).
 
 Régénérer : `python3 build_audio.py build && node render.js full`
-(nécessite ffmpeg, espeak-ng + mbrola-fr1/fr4, Playwright/Chromium).
+(nécessite ffmpeg, `pip install piper-tts`, Playwright/Chromium, et les voix
+fr_FR-siwis-medium + fr_FR-upmc-medium de huggingface.co/rhasspy/piper-voices
+dans le dossier indiqué par `VOICES_DIR`).
 Le texte des dialogues se modifie dans `build_audio.py` (LINES).
