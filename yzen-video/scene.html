@@ -164,8 +164,20 @@ function woman(t, st) {
     ctx.beginPath(); ctx.moveTo(170, -110); ctx.quadraticCurveTo(205, -55, 172, -45); ctx.quadraticCurveTo(140, -55, 170, -110); fillOut('#9bdcff', 5);
   }
   ctx.restore();
+  // phone held in both hands, screen light on the face
+  if (st.phone) {
+    const lg = ctx.createRadialGradient(0, 60, 40, 0, 60, 330);
+    lg.addColorStop(0, 'rgba(120,190,255,0.30)'); lg.addColorStop(1, 'rgba(120,190,255,0)');
+    ctx.fillStyle = lg; ctx.fillRect(-330, -280, 660, 700);
+    ctx.save(); ctx.translate(0, 360); ctx.rotate(-0.06);
+    rr(-70, -110, 140, 230, 26); fillOut('#2b2b3a', 8);
+    rr(-56, -94, 112, 196, 14); ctx.fillStyle = '#8fd0ff'; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; rr(-40, -70, 80, 50, 8); ctx.fill(); rr(-40, -6, 60, 12, 6); ctx.fill(); rr(-40, 16, 70, 12, 6); ctx.fill();
+    for (const sx of [-1, 1]) { ell(sx * 78, 30, 34, 52, sx * 0.2); fillOut('#fdfaf3', 7); }
+    ctx.restore();
+  }
   // hands
-  if (st.pray) {
+  if (st.pray && !st.phone) {
     const k = st.pray;
     ctx.save(); ctx.translate(0, lerp(560, 330, k));
     rr(-45, -70, 90, 140, 40); fillOut('#fdfaf3', 7);
@@ -180,7 +192,7 @@ function bedFront(t, st, sleeping) {
   for (let i = 0; i < 4; i++) { ctx.fillRect(-460, 600 + i * 150, 920, 34); }
   // sheet fold
   ctx.beginPath(); ctx.moveTo(-440, 470); ctx.quadraticCurveTo(0, sleeping ? 360 : 420, 440, 470); ctx.lineTo(445, 540); ctx.quadraticCurveTo(0, sleeping ? 440 : 490, -445, 540); ctx.closePath(); fillOut('#fbf7ff', 8);
-  if (!st.pray && !sleeping) {
+  if (!st.pray && !st.phone && !sleeping) {
     for (const s of [-1, 1]) { ell(s * 150, 520, 60, 42, s * 0.2); fillOut('#fdfaf3', 7); }
   }
 }
@@ -370,7 +382,9 @@ function hook(t, until) {
   ctx.save(); ctx.globalAlpha = a; ctx.translate(540, 260); ctx.scale(s, s); ctx.rotate(-0.025);
   rr(-400, -85, 800, 170, 40); fillOut('#ffd24a', 9);
   ctx.font = '700 64px Fredoka'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2a1a1e';
-  ctx.fillText("TU N'ARRIVES PAS", 0, -30); ctx.fillText('À DORMIR ?', 0, 40);
+  let fs = 64; ctx.font = `700 ${fs}px Fredoka`;
+  while (Math.max(...TL.hook.map(h => ctx.measureText(h).width)) > 730) { fs -= 3; ctx.font = `700 ${fs}px Fredoka`; }
+  ctx.fillText(TL.hook[0], 0, -30); ctx.fillText(TL.hook[1], 0, 40);
   ctx.restore();
 }
 function commentCard(t, k) {
@@ -398,46 +412,49 @@ function zzz(t, k, x0, y0) {
 // ---------- shots ----------
 function shotList() {
   const l = TL.lines, end = i => l[i].start + l[i].dur;
-  const cloudT = end(1) + 0.15;
-  return [
-    { a: 0, b: cloudT, type: 'woman' },
-    { a: cloudT, b: l[2].start, type: 'wide', cloud: cloudT },
-    { a: l[2].start, b: l[2].start + l[2].dur * 0.48, type: 'yzen', zoom: 1.25 },
-    { a: l[2].start + l[2].dur * 0.48, b: l[3].start, type: 'yzen', zoom: 1.0 },
-    { a: l[3].start, b: l[4].start, type: 'woman', zoom: 1.12 },
-    { a: l[4].start, b: l[5].start, type: 'yzen', zoom: 1.1 },
-    { a: l[5].start, b: end(5) + 0.35, type: 'woman' },
-    { a: end(5) + 0.35, b: TL.total + 1, type: 'sleep' },
-  ];
-}
-function wMood(t) {
-  const l = TL.lines;
-  if (t < l[1].start - 0.15) return 'annoyed';
-  if (t < l[2].start) return 'plead';
-  if (t < l[3].start) return 'listen';
-  if (t < l[4].start) return 'oops';
-  if (t < l[5].start) return 'listen';
-  return 'happy';
+  const fy = l.findIndex(x => x.speaker === 'yzen');
+  const shots = []; let alt = 0;
+  for (let i = 0; i < l.length; i++) {
+    const a = i === 0 ? 0 : l[i].start, b = i + 1 < l.length ? l[i + 1].start : end(i) + 0.35;
+    if (i + 1 === fy) {           // wide shot: the thought cloud pops up
+      const c = end(i) + 0.15;
+      shots.push({ a, b: c, type: 'woman', line: l[i] });
+      shots.push({ a: c, b, type: 'wide', cloud: c, line: l[i] });
+    } else if (l[i].speaker === 'femme') {
+      shots.push({ a, b, type: 'woman', line: l[i], zoom: (alt++ % 2) ? 1.12 : 1 });
+    } else if (l[i].dur > 6) {
+      const m = l[i].start + l[i].dur * 0.48;
+      shots.push({ a, b: m, type: 'yzen', zoom: 1.25, line: l[i] }, { a: m, b, type: 'yzen', zoom: 1.0, line: l[i] });
+    } else shots.push({ a, b, type: 'yzen', zoom: 1.1, line: l[i] });
+  }
+  shots.push({ a: end(l.length - 1) + 0.35, b: TL.total + 1, type: 'sleep' });
+  return shots;
 }
 window.draw = function (t) {
   const l = TL.lines, shots = shotList();
   const sh = shots.find(s => t >= s.a && t < s.b) || shots[shots.length - 1];
   const k = prog(t, sh.a, sh.b);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-  const pen = l[0].start + l[0].dur - 0.9;
-  const shake = (t > pen && t < pen + 0.5) ? 1 : 0;
+  let shake = 0;
+  for (const x of l) if (x.shake) { const p0 = x.start + x.dur - 0.9; if (t > p0 && t < p0 + 0.5) shake = 1; }
   ctx.save();
   if (shake) ctx.translate(Math.sin(t * 70) * 12, Math.cos(t * 55) * 9);
+  const ln = sh.line || {};
+  const wst = () => {
+    const st = { mood: ln.mood || 'listen', phone: ln.phone ? 1 : 0, tilt: 0,
+      pray: ln.pray ? easeIO(prog(t, ln.start - 0.25, ln.start + 0.15)) : 0 };
+    if (st.mood === 'annoyed') st.tilt = Math.sin(t * 1.5) * 0.06;
+    if (st.mood === 'oops') st.tilt = 0.08;
+    if (st.mood === 'happy') st.tilt = Math.sin(t * 2) * 0.05;
+    return st;
+  };
 
   if (sh.type === 'woman') {
     const z = (sh.zoom || 1) * (1 + 0.05 * k);
     bedroom(t, false, { x: 540 - 540 * 1.15 * z, y: -380 * z, s: 1.15 * z });
     ctx.save(); ctx.translate(540, 760); ctx.scale(1.1 * z, 1.1 * z);
     headboard();
-    const st = { mood: wMood(t), pray: easeIO(prog(t, l[1].start - 0.25, l[1].start + 0.15)) * (t < l[2].start ? 1 : 0), tilt: 0 };
-    if (st.mood === 'annoyed') st.tilt = Math.sin(t * 1.5) * 0.06;
-    if (st.mood === 'oops') st.tilt = 0.08;
-    if (st.mood === 'happy') st.tilt = Math.sin(t * 2) * 0.05;
+    const st = wst();
     ctx.save(); ctx.translate(0, 40); woman(t, st); ctx.restore();
     bedFront(t, st, false);
     ctx.restore();
@@ -447,9 +464,10 @@ window.draw = function (t) {
     bedroom(t, sleeping && t > sh.a + 0.5, { x: 540 - 540 * z, y: -40, s: z });
     ctx.save(); ctx.translate(540, 1330); ctx.scale(0.62 * z, 0.62 * z);
     headboard();
+    const st = sleeping ? {} : Object.assign(wst(), { mood: 'plead', pray: ln.phone ? 0 : 1 });
     if (sleeping) sleepingWoman(t);
-    else { ctx.save(); ctx.translate(0, 40); woman(t, { mood: 'plead', pray: 1, tilt: 0 }); ctx.restore(); }
-    bedFront(t, {}, sleeping);
+    else { ctx.save(); ctx.translate(0, 40); woman(t, st); ctx.restore(); }
+    bedFront(t, st, sleeping);
     ctx.restore();
     if (!sleeping) thoughtCloud(t, prog(t, sh.cloud, sh.cloud + 0.9), 540, 560, 0.85);
     if (sleeping) {
@@ -462,12 +480,11 @@ window.draw = function (t) {
     zenNight(t, { x: 540 - 540 * z, y: -60 * z, s: z });
     ctx.save(); ctx.translate(540, 700 + (z - 1) * 120); ctx.scale(1.25 * z, 1.25 * z); yzen(t); ctx.restore();
     dreamFrame(t);
-    const cta = l[4];
-    commentCard(t, prog(t, cta.start + 0.5, cta.start + 0.85));
+    if (ln.cta) commentCard(t, prog(t, ln.start + 0.5, ln.start + 0.85));
   }
   ctx.restore();
 
-  hook(t, l[1].start - 0.1);
+  hook(t, Math.min(l[0].start + l[0].dur + 0.3, l[1].start + 0.5));
   caption(t);
   const f = Math.max(1 - prog(t, 0, 0.25), prog(t, TL.total - 0.6, TL.total));
   if (f > 0) { ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }

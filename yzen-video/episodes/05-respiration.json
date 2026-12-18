@@ -1,0 +1,46 @@
+{
+ "hook": [
+  "TON CŒUR BAT VITE",
+  "LE SOIR ?"
+ ],
+ "caption": "Essaie la respiration 4-4-8 de Maître Yzen ce soir 🌬️🌙 Et commente SOMMEIL pour recevoir son rituel complet",
+ "lines": [
+  {
+   "speaker": "femme",
+   "say": "Mon cœur bat trop vite, je n'arrive pas à me calmer !",
+   "text": "Mon cœur bat trop vite, je n'arrive pas à me calmer !",
+   "mood": "annoyed",
+   "shake": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Maître, Yzène ! Au secours !",
+   "text": "Maître Yzen, au secours !",
+   "mood": "plead",
+   "pray": true
+  },
+  {
+   "speaker": "yzen",
+   "say": "Respire avec moi. Inspire pendant quatre secondes. Bloque quatre secondes. Et expire lentement pendant huit secondes.",
+   "text": "Respire avec moi. Inspire pendant 4 secondes. Bloque 4 secondes. Et expire lentement pendant 8 secondes."
+  },
+  {
+   "speaker": "femme",
+   "say": "Oh... je me sens déjà plus calme.",
+   "text": "Oh… je me sens déjà plus calme.",
+   "mood": "happy"
+  },
+  {
+   "speaker": "yzen",
+   "say": "Ce n'est qu'une étape de mon rituel. Commente, sommeil, pour recevoir le guide complet.",
+   "text": "Ce n'est qu'une étape de mon rituel. Commente « SOMMEIL » pour recevoir le guide complet.",
+   "cta": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Merci, maître... je me sens tellement mieux.",
+   "text": "Merci maître… je me sens tellement mieux.",
+   "mood": "happy"
+  }
+ ]
+}

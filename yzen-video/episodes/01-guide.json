@@ -1,0 +1,46 @@
+{
+ "hook": [
+  "TU N'ARRIVES PAS",
+  "À DORMIR ?"
+ ],
+ "caption": "Tu n'arrives jamais à t'endormir ? 😴 Maître Yzen a la solution 🌙 Commente SOMMEIL pour recevoir son guide gratuit",
+ "lines": [
+  {
+   "speaker": "femme",
+   "say": "Oh punaise... je n'arrive jamais à m'endormir. C'est pénible !",
+   "text": "Oh punaise… je n'arrive jamais à m'endormir. C'est pénible !",
+   "mood": "annoyed",
+   "shake": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Monsieur Yzène ! Aide-moi !",
+   "text": "Monsieur Yzen… aide-moi !",
+   "mood": "plead",
+   "pray": true
+  },
+  {
+   "speaker": "yzen",
+   "say": "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de cinq minutes, pour vider ton cerveau, t'endormir en quinze minutes maximum, et mieux dormir.",
+   "text": "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de 5 minutes pour vider ton cerveau, t'endormir en 15 minutes max et mieux dormir."
+  },
+  {
+   "speaker": "femme",
+   "say": "Heu... non, j'ai encore oublié. Mais je ne sais pas comment y accéder.",
+   "text": "Heu… non, j'ai encore oublié. Mais je ne sais pas comment y accéder.",
+   "mood": "oops"
+  },
+  {
+   "speaker": "yzen",
+   "say": "Commente, sommeil, sous cette vidéo, pour avoir accès à mon guide.",
+   "text": "Commente « SOMMEIL » sous cette vidéo pour avoir accès à mon guide.",
+   "cta": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Ah, merci beaucoup ! C'est beaucoup mieux maintenant.",
+   "text": "Ah merci beaucoup ! C'est beaucoup mieux maintenant.",
+   "mood": "happy"
+  }
+ ]
+}

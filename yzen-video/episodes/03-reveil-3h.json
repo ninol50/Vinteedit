@@ -1,0 +1,46 @@
+{
+ "hook": [
+  "RÉVEILLÉ(E) À 3H",
+  "DU MATIN ?"
+ ],
+ "caption": "Toujours réveillé(e) à 3h du matin ? ⏰ Maître Yzen t'explique pourquoi 🌙 Commente SOMMEIL pour recevoir son rituel du soir",
+ "lines": [
+  {
+   "speaker": "femme",
+   "say": "Encore réveillée à trois heures du matin... Chaque nuit, c'est pareil !",
+   "text": "Encore réveillée à 3h du matin… chaque nuit c'est pareil !",
+   "mood": "annoyed",
+   "shake": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Maître, Yzène ! Pourquoi je me réveille toujours la nuit ?",
+   "text": "Maître Yzen, pourquoi je me réveille toujours la nuit ?",
+   "mood": "plead",
+   "pray": true
+  },
+  {
+   "speaker": "yzen",
+   "say": "Parce que ton esprit n'a pas été vidé avant de dormir. Au Japon, on fait un petit rituel du soir pour le calmer.",
+   "text": "Parce que ton esprit n'a pas été vidé avant de dormir. Au Japon, on fait un petit rituel du soir pour le calmer."
+  },
+  {
+   "speaker": "femme",
+   "say": "Un rituel ? Je veux essayer ! Mais je ne le connais pas.",
+   "text": "Un rituel ? Je veux essayer ! Mais je ne le connais pas.",
+   "mood": "oops"
+  },
+  {
+   "speaker": "yzen",
+   "say": "Commente, sommeil, sous cette vidéo. Je t'envoie mon guide.",
+   "text": "Commente « SOMMEIL » sous cette vidéo. Je t'envoie mon guide.",
+   "cta": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Merci maître... je vais enfin faire une nuit complète.",
+   "text": "Merci maître… je vais enfin faire une nuit complète.",
+   "mood": "happy"
+  }
+ ]
+}

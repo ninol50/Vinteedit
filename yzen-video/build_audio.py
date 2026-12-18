@@ -3,23 +3,11 @@ import json, subprocess, wave, struct, os, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else "build"
 os.makedirs(OUT, exist_ok=True)
 FPS = 30
-SR = 22050  # mbrola fr voices are 16k; we resample everything to 22050
+SR = 22050
 
-# (speaker, texte prononcé, texte affiché)
-LINES = [
-    ("femme", "Oh punaise... je n'arrive jamais à m'endormir. C'est pénible !",
-              "Oh punaise… je n'arrive jamais à m'endormir. C'est pénible !"),
-    ("femme", "Monsieur Yzène ! Aide-moi !",
-              "Monsieur Yzen… aide-moi !"),
-    ("yzen",  "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de cinq minutes, pour vider ton cerveau, t'endormir en quinze minutes maximum, et mieux dormir.",
-              "As-tu regardé mon guide sur la méditation japonaise ? Un rituel de 5 minutes pour vider ton cerveau, t'endormir en 15 minutes max et mieux dormir."),
-    ("femme", "Heu... non, j'ai encore oublié. Mais je ne sais pas comment y accéder.",
-              "Heu… non, j'ai encore oublié. Mais je ne sais pas comment y accéder."),
-    ("yzen",  "Commente, sommeil, sous cette vidéo, pour avoir accès à mon guide.",
-              "Commente « SOMMEIL » sous cette vidéo pour avoir accès à mon guide."),
-    ("femme", "Ah, merci beaucoup ! C'est beaucoup mieux maintenant.",
-              "Ah merci beaucoup ! C'est beaucoup mieux maintenant."),
-]
+# Usage : python3 build_audio.py <dossier_sortie> <episode.json>
+EP = json.load(open(sys.argv[2] if len(sys.argv) > 2 else "episodes/01-guide.json"))
+LINES = [(l["speaker"], l["say"], l["text"]) for l in EP["lines"]]
 # Voix neuronales Piper (https://github.com/rhasspy/piper), modèles fr_FR téléchargés
 # depuis huggingface.co/rhasspy/piper-voices dans le dossier $VOICES_DIR.
 VOICES_DIR = os.environ.get("VOICES_DIR", "voices")
@@ -33,7 +21,9 @@ VOICE = {
              ["-m", f"{VOICES_DIR}/fr_FR-upmc-medium.onnx", "-s", "1"])
             + ["--length-scale", "0.9", "--noise-scale", "0.7", "--noise-w", "0.85", "--sentence-silence", "0.15"],
 }
-GAP_BEFORE = [0.4, 0.2, 1.2, 0.25, 0.25, 0.4]   # pauses (le nuage apparaît avant la ligne 3, etc.)
+# pauses : 1.2 s avant la 1re réplique de Yzen (le nuage apparaît), sinon courtes
+first_y = next(i for i, l in enumerate(LINES) if l[0] == "yzen")
+GAP_BEFORE = [0.4 if i == 0 else 1.2 if i == first_y else 0.25 for i in range(len(LINES))]
 TAIL = 3.2
 
 def run(*a): subprocess.run(a, check=True, capture_output=True)
@@ -86,7 +76,7 @@ run("ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt), "-map", "[v]", "
 pad = (f"sine=f=220:d={total},volume=0.05[s1];sine=f=329.6:d={total},volume=0.035[s2];"
        f"sine=f=440:d={total},volume=0.02[s3];[s1][s2][s3]amix=inputs=3:normalize=0,"
        f"tremolo=f=0.25:d=0.5,lowpass=f=1200,afade=t=in:d=2,afade=t=out:st={total-2.5}:d=2.5[pad]")
-bell_t = clips[2]["start"] - 1.2
+bell_t = clips[first_y]["start"] - 1.2
 bell = (f"sine=f=880:d=3,volume=0.25,afade=t=out:st=0:d=3,adelay={int(bell_t*1000)}:all=1,apad,atrim=0:{total}[bell]")
 run("ffmpeg", "-y", "-filter_complex", f"{pad};{bell};[pad][bell]amix=inputs=2:normalize=0[m]",
     "-map", "[m]", "-ar", "44100", f"{OUT}/music.wav")
@@ -94,6 +84,9 @@ run("ffmpeg", "-y", "-i", f"{OUT}/voices.wav", "-i", f"{OUT}/music.wav", "-filte
     "[0]volume=1.4[v];[1]volume=0.8[m];[v][m]amix=inputs=2:normalize=0,alimiter=limit=0.95[o]",
     "-map", "[o]", "-ac", "2", "-ar", "44100", f"{OUT}/mix.wav")
 
-for c in clips: c.pop("file")
-json.dump({"fps": FPS, "total": total, "bell": bell_t, "lines": clips}, open(f"{OUT}/timeline.json", "w"), ensure_ascii=False)
+for c, l in zip(clips, EP["lines"]):
+    c.pop("file")
+    for k in ("mood", "pray", "cta", "shake", "phone"):
+        if k in l: c[k] = l[k]
+json.dump({"hook": EP["hook"], "fps": FPS, "total": total, "bell": bell_t, "lines": clips}, open(f"{OUT}/timeline.json", "w"), ensure_ascii=False)
 print("total", total, [(c["speaker"], c["start"], c["dur"]) for c in clips])

@@ -1,0 +1,46 @@
+{
+ "hook": [
+  "ENCORE UNE VIDÉO",
+  "ET JE DORS…"
+ ],
+ "caption": "« Encore une vidéo et je dors »… depuis 1h 📱😅 Maître Yzen a mieux pour toi 🌙 Commente SOMMEIL pour son rituel de 5 minutes",
+ "lines": [
+  {
+   "speaker": "femme",
+   "say": "Allez, encore une petite vidéo, et après je dors.",
+   "text": "Allez, encore une petite vidéo et après je dors.",
+   "mood": "listen",
+   "phone": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Bon... ça fait une heure que je dis ça. Maître, Yzène ! Aide-moi !",
+   "text": "Bon… ça fait une heure que je dis ça. Maître Yzen, aide-moi !",
+   "mood": "oops",
+   "phone": true
+  },
+  {
+   "speaker": "yzen",
+   "say": "La lumière de ton écran empêche ton cerveau de s'endormir. Range ton téléphone, et fais mon rituel de cinq minutes à la place.",
+   "text": "La lumière de ton écran empêche ton cerveau de s'endormir. Range ton téléphone et fais mon rituel de 5 minutes à la place."
+  },
+  {
+   "speaker": "femme",
+   "say": "D'accord... mais où est-ce que je le trouve, ce rituel ?",
+   "text": "D'accord… mais où est-ce que je le trouve, ce rituel ?",
+   "mood": "plead"
+  },
+  {
+   "speaker": "yzen",
+   "say": "Commente, sommeil, et je te l'envoie. Ensuite, bonne nuit.",
+   "text": "Commente « SOMMEIL » et je te l'envoie. Ensuite… bonne nuit.",
+   "cta": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Bonne nuit, maître.",
+   "text": "Bonne nuit, maître.",
+   "mood": "happy"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "hook": [
+  "TU REPENSES À TOUT",
+  "AU MOMENT DE DORMIR ?"
+ ],
+ "caption": "Ton cerveau refait toute ta journée quand tu te couches ? 🧠💭 Maître Yzen t'apprend à vider tes pensées 🌙 Commente SOMMEIL pour son rituel",
+ "lines": [
+  {
+   "speaker": "femme",
+   "say": "Pourquoi je repense à tout ce que j'ai dit aujourd'hui ? Mon cerveau ne s'arrête jamais !",
+   "text": "Pourquoi je repense à tout ce que j'ai dit aujourd'hui ? Mon cerveau ne s'arrête jamais !",
+   "mood": "annoyed",
+   "shake": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Maître, Yzène ! Aide-moi !",
+   "text": "Maître Yzen… aide-moi !",
+   "mood": "plead",
+   "pray": true
+  },
+  {
+   "speaker": "yzen",
+   "say": "Imagine que tes pensées sont des nuages. Ne les retiens pas. Observe-les, et laisse-les passer.",
+   "text": "Imagine que tes pensées sont des nuages. Ne les retiens pas. Observe-les et laisse-les passer."
+  },
+  {
+   "speaker": "femme",
+   "say": "Facile à dire... je ne sais pas comment on fait.",
+   "text": "Facile à dire… je ne sais pas comment on fait.",
+   "mood": "oops"
+  },
+  {
+   "speaker": "yzen",
+   "say": "Mon rituel de cinq minutes t'apprend à le faire. Écris, sommeil, en commentaire, et je te l'envoie.",
+   "text": "Mon rituel de 5 minutes t'apprend à le faire. Écris « SOMMEIL » en commentaire et je te l'envoie.",
+   "cta": true
+  },
+  {
+   "speaker": "femme",
+   "say": "Je vais commenter tout de suite ! Merci maître.",
+   "text": "Je vais commenter tout de suite ! Merci maître.",
+   "mood": "happy"
+  }
+ ]
+}
